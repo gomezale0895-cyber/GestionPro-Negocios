@@ -1,0 +1,1250 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GestiónPro · Multi-Negocios</title>
+<style>
+  :root {
+    --navy: #1B2A4A; --blue: #2563EB; --sky: #EFF6FF;
+    --teal: #0D9488; --green: #16A34A; --green-l: #D1FAE5;
+    --orange: #EA580C; --orange-l: #FED7AA;
+    --red: #DC2626; --red-l: #FEE2E2;
+    --purple: #7C3AED; --purple-l: #EDE9FE;
+    --yellow: #F59E0B; --yellow-l: #FEF3C7;
+    --gray1: #F8FAFC; --gray2: #F1F5F9; --gray3: #E2E8F0;
+    --gray4: #94A3B8; --gray5: #64748B; --white: #fff;
+    --text: #0F172A; --radius: 10px;
+    --shadow: 0 2px 12px rgba(0,0,0,.08);
+    --shadow-md: 0 4px 24px rgba(0,0,0,.12);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Segoe UI', system-ui, sans-serif; background: var(--gray1); color: var(--text); min-height: 100vh; }
+  #app { display: flex; height: 100vh; overflow: hidden; }
+  #sidebar {
+    width: 240px; min-width: 240px; background: var(--navy); color: #fff;
+    display: flex; flex-direction: column; overflow-y: auto; z-index: 100;
+    transition: width .3s;
+  }
+  .sidebar-brand { padding: 20px 16px 14px; border-bottom: 1px solid rgba(255,255,255,.1); cursor:pointer; }
+  .brand-icon { font-size: 28px; }
+  .brand-name { font-size: 15px; font-weight: 700; margin-top: 4px; }
+  .brand-sub { font-size: 11px; color: var(--gray4); margin-top: 2px; }
+  .sidebar-section { padding: 12px 12px 4px; font-size: 10px; font-weight: 700; color: var(--gray4); letter-spacing: .08em; text-transform: uppercase; }
+  .nav-item {
+    display: flex; align-items: center; gap: 10px; padding: 9px 14px;
+    cursor: pointer; border-radius: 7px; margin: 2px 8px;
+    font-size: 13px; font-weight: 500; transition: background .15s;
+    color: rgba(255,255,255,.75); text-decoration: none;
+  }
+  .nav-item:hover { background: rgba(255,255,255,.1); color: #fff; }
+  .nav-item.active { background: var(--blue); color: #fff; }
+  .nav-icon { font-size: 16px; width: 22px; text-align: center; }
+  .biz-pills { padding: 8px 12px; display: flex; flex-direction: column; gap: 4px; }
+  .biz-pill {
+    display: flex; align-items: center; gap: 8px; padding: 7px 10px;
+    border-radius: 7px; cursor: pointer; font-size: 12px; font-weight: 600;
+    color: rgba(255,255,255,.7); transition: all .15s;
+  }
+  .biz-pill:hover { background: rgba(255,255,255,.1); color: #fff; }
+  .biz-pill.active { background: rgba(255,255,255,.15); color: #fff; }
+  .biz-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+  #main { flex: 1; display: flex; flex-direction: column; overflow: hidden; }
+  #topbar {
+    background: var(--white); border-bottom: 1px solid var(--gray3);
+    padding: 0 24px; height: 60px; display: flex; align-items: center;
+    justify-content: space-between; flex-shrink: 0; gap: 16px;
+  }
+  .topbar-left { display: flex; align-items: center; gap: 12px; }
+  .page-title { font-size: 18px; font-weight: 700; color: var(--navy); }
+  .page-subtitle { font-size: 12px; color: var(--gray5); margin-top: 1px; }
+  .topbar-right { display: flex; align-items: center; gap: 10px; }
+  .btn {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 8px 16px; border-radius: 7px; font-size: 13px; font-weight: 600;
+    cursor: pointer; border: none; transition: all .15s;
+  }
+  .btn-primary { background: var(--blue); color: #fff; }
+  .btn-primary:hover { background: #1D4ED8; }
+  .btn-success { background: var(--green); color: #fff; }
+  .btn-success:hover { background: #15803D; }
+  .btn-outline { background: transparent; color: var(--navy); border: 1.5px solid var(--gray3); }
+  .btn-outline:hover { border-color: var(--blue); color: var(--blue); }
+  .btn-danger { background: var(--red); color: #fff; }
+  .btn-warning { background: var(--yellow); color: #fff; }
+  .btn-sm { padding: 5px 10px; font-size: 12px; }
+  #content { flex: 1; overflow-y: auto; padding: 24px; }
+  .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 16px; margin-bottom: 24px; }
+  .kpi-card {
+    background: var(--white); border-radius: var(--radius); padding: 20px;
+    box-shadow: var(--shadow); border-left: 4px solid;
+  }
+  .kpi-label { font-size: 11px; font-weight: 700; color: var(--gray5); text-transform: uppercase; letter-spacing: .06em; }
+  .kpi-value { font-size: 26px; font-weight: 800; margin-top: 6px; }
+  .kpi-sub { font-size: 11px; color: var(--gray4); margin-top: 4px; }
+  .card {
+    background: var(--white); border-radius: var(--radius);
+    box-shadow: var(--shadow); overflow: hidden; margin-bottom: 20px;
+  }
+  .card-header {
+    padding: 16px 20px; border-bottom: 1px solid var(--gray3);
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .card-title { font-size: 15px; font-weight: 700; color: var(--navy); display: flex; align-items: center; gap: 8px; }
+  .card-body { padding: 20px; }
+  .table-wrap { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th { background: var(--gray2); color: var(--gray5); font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; padding: 10px 14px; text-align: left; white-space: nowrap; }
+  td { padding: 10px 14px; border-top: 1px solid var(--gray3); vertical-align: middle; }
+  tr:hover td { background: var(--sky); }
+  .badge { display: inline-flex; align-items: center; padding: 3px 8px; border-radius: 20px; font-size: 11px; font-weight: 700; }
+  .badge-green  { background: var(--green-l); color: var(--green); }
+  .badge-red    { background: var(--red-l); color: var(--red); }
+  .badge-orange { background: var(--orange-l); color: var(--orange); }
+  .badge-blue   { background: #DBEAFE; color: var(--blue); }
+  .badge-purple { background: var(--purple-l); color: var(--purple); }
+  .badge-yellow { background: var(--yellow-l); color: #92400E; }
+  .badge-teal   { background: #CCFBF1; color: var(--teal); }
+  .neg-badge { display: inline-flex; align-items: center; gap: 5px; padding: 3px 8px; border-radius: 5px; font-size: 11px; font-weight: 700; }
+  .form-grid { display: grid; gap: 14px; padding: 20px; }
+  .form-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; }
+  .form-group { display: flex; flex-direction: column; gap: 5px; }
+  .form-label { font-size: 12px; font-weight: 600; color: var(--gray5); }
+  .form-control {
+    border: 1.5px solid var(--gray3); border-radius: 7px; padding: 8px 12px;
+    font-size: 13px; color: var(--text); width: 100%; transition: border .15s;
+    background: var(--white);
+  }
+  .form-control:focus { border-color: var(--blue); outline: none; box-shadow: 0 0 0 3px rgba(37,99,235,.1); }
+  select.form-control { cursor: pointer; }
+  textarea.form-control { resize: vertical; }
+  .modal-overlay {
+    position: fixed; inset: 0; background: rgba(0,0,0,.45);
+    display: flex; align-items: center; justify-content: center;
+    z-index: 1000; opacity: 0; pointer-events: none; transition: opacity .2s;
+  }
+  .modal-overlay.open { opacity: 1; pointer-events: all; }
+  .modal {
+    background: var(--white); border-radius: 14px; width: 90%; max-width: 680px;
+    max-height: 90vh; overflow-y: auto; box-shadow: var(--shadow-md);
+    transform: translateY(20px); transition: transform .2s;
+  }
+  .modal-overlay.open .modal { transform: translateY(0); }
+  .modal-header {
+    padding: 20px 24px; border-bottom: 1px solid var(--gray3);
+    display: flex; align-items: center; justify-content: space-between;
+    position: sticky; top: 0; background: var(--white); z-index: 10;
+  }
+  .modal-title { font-size: 17px; font-weight: 700; }
+  .modal-close { background: none; border: none; font-size: 20px; cursor: pointer; color: var(--gray4); padding: 4px; }
+  .modal-footer { padding: 16px 24px; border-top: 1px solid var(--gray3); display: flex; justify-content: flex-end; gap: 10px; position: sticky; bottom: 0; background: var(--white); }
+  .search-input { position: relative; }
+  .search-input input { padding-left: 36px; }
+  .search-icon { position: absolute; left: 11px; top: 50%; transform: translateY(-50%); color: var(--gray4); font-size: 14px; }
+  .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 5px; }
+  .calc-result { background: var(--green-l); border-radius: 10px; padding: 16px 20px; margin: 16px 20px; }
+  .calc-row { display: flex; justify-content: space-between; align-items: center; padding: 6px 0; border-bottom: 1px solid rgba(0,0,0,.06); }
+  .calc-row:last-child { border: none; }
+  .calc-label { font-size: 13px; color: var(--gray5); }
+  .calc-val { font-size: 15px; font-weight: 700; }
+  .tabs { display: flex; gap: 4px; background: var(--gray2); padding: 4px; border-radius: 8px; margin-bottom: 20px; flex-wrap: wrap; }
+  .tab { padding: 7px 16px; border-radius: 6px; cursor: pointer; font-size: 13px; font-weight: 600; color: var(--gray5); transition: all .15s; }
+  .tab.active { background: var(--white); color: var(--navy); box-shadow: var(--shadow); }
+  .stock-bar { background: var(--gray3); border-radius: 3px; height: 5px; overflow: hidden; min-width: 60px; }
+  .stock-fill { height: 100%; border-radius: 3px; }
+  .formula-ing { display: flex; align-items: center; justify-content: space-between; padding: 10px 14px; border-bottom: 1px solid var(--gray3); }
+  .formula-ing:last-child { border: none; }
+  .formula-cost { font-weight: 700; color: var(--teal); }
+  .alert { padding: 12px 16px; border-radius: 8px; margin-bottom: 16px; display: flex; align-items: center; gap: 10px; font-size: 13px; }
+  .alert-yellow { background: var(--yellow-l); border: 1px solid #FDE68A; color: #92400E; }
+  .alert-red { background: var(--red-l); border: 1px solid #FECACA; color: var(--red); }
+  .alert-blue { background: #DBEAFE; border: 1px solid #BFDBFE; color: var(--blue); }
+  .section-label { font-size: 12px; font-weight: 700; color: var(--gray5); text-transform: uppercase; letter-spacing: .07em; margin-bottom: 12px; margin-top: 20px; }
+
+  /* Settings page */
+  .settings-biz-card {
+    background: var(--white); border-radius: var(--radius); padding: 16px 20px;
+    box-shadow: var(--shadow); margin-bottom: 12px;
+    display: grid; grid-template-columns: 40px 1fr 1fr 120px 120px auto; gap: 12px; align-items: center;
+  }
+  .color-preview { width: 36px; height: 36px; border-radius: 8px; border: 2px solid var(--gray3); cursor: pointer; }
+  .settings-section { background: var(--white); border-radius: var(--radius); padding: 20px; box-shadow: var(--shadow); margin-bottom: 20px; }
+  .settings-title { font-size: 14px; font-weight: 700; color: var(--navy); margin-bottom: 16px; padding-bottom: 10px; border-bottom: 1px solid var(--gray3); display: flex; align-items: center; gap: 8px; }
+  .tag { display: inline-flex; align-items: center; gap: 4px; padding: 3px 10px; border-radius: 20px; font-size: 11px; font-weight: 700; background: var(--green-l); color: var(--green); }
+
+  @media(max-width:768px){
+    #sidebar { width: 60px; min-width: 60px; }
+    .brand-name, .brand-sub, .nav-item span, .sidebar-section, .biz-pills { display: none; }
+    .nav-icon { width: auto; }
+    #content { padding: 16px; }
+    .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+    .settings-biz-card { grid-template-columns: 1fr 1fr; }
+  }
+</style>
+</head>
+<body>
+<div id="app">
+<!-- SIDEBAR -->
+<nav id="sidebar">
+  <div class="sidebar-brand" onclick="showPage('configuracion')" title="Haz clic para configurar">
+    <div class="brand-icon" id="sidebarIcon">🏢</div>
+    <div class="brand-name" id="sidebarName">GestiónPro</div>
+    <div class="brand-sub" id="sidebarSub">Multi-Negocios</div>
+  </div>
+
+  <div class="sidebar-section">Módulos</div>
+  <a class="nav-item active" onclick="showPage('dashboard')" id="nav-dashboard">
+    <span class="nav-icon">📊</span><span>Dashboard</span>
+  </a>
+  <a class="nav-item" onclick="showPage('inventario')" id="nav-inventario">
+    <span class="nav-icon">📦</span><span>Inventario</span>
+  </a>
+  <a class="nav-item" onclick="showPage('ventas')" id="nav-ventas">
+    <span class="nav-icon">💰</span><span>Ventas</span>
+  </a>
+  <a class="nav-item" onclick="showPage('pedidos')" id="nav-pedidos">
+    <span class="nav-icon">📋</span><span>Pedidos</span>
+  </a>
+  <a class="nav-item" onclick="showPage('cotizaciones')" id="nav-cotizaciones">
+    <span class="nav-icon">💵</span><span>Cotizaciones</span>
+  </a>
+  <a class="nav-item" onclick="showPage('facturas')" id="nav-facturas">
+    <span class="nav-icon">🧾</span><span>Facturas</span>
+  </a>
+  <a class="nav-item" onclick="showPage('gastos')" id="nav-gastos">
+    <span class="nav-icon">💸</span><span>Gastos</span>
+  </a>
+  <a class="nav-item" onclick="showPage('formulas')" id="nav-formulas">
+    <span class="nav-icon">🧪</span><span>Fórmulas</span>
+  </a>
+  <a class="nav-item" onclick="showPage('produccion')" id="nav-produccion">
+    <span class="nav-icon">🏭</span><span>Producción</span>
+  </a>
+  <a class="nav-item" onclick="showPage('descuentos')" id="nav-descuentos">
+    <span class="nav-icon">🏷️</span><span>Descuentos</span>
+  </a>
+  <a class="nav-item" onclick="showPage('configuracion')" id="nav-configuracion">
+    <span class="nav-icon">⚙️</span><span>Configuración</span>
+  </a>
+
+  <div class="sidebar-section" style="margin-top:8px">Mis Negocios</div>
+  <div class="biz-pills" id="bizPills"></div>
+</nav>
+
+<!-- MAIN -->
+<div id="main">
+  <div id="topbar">
+    <div class="topbar-left">
+      <div>
+        <div class="page-title" id="pageTitle">Dashboard</div>
+        <div class="page-subtitle" id="pageSubtitle">Resumen general de todos los negocios</div>
+      </div>
+    </div>
+    <div class="topbar-right">
+      <div class="search-input" style="position:relative">
+        <span class="search-icon">🔍</span>
+        <input class="form-control" style="padding-left:32px;width:200px" placeholder="Buscar…" id="globalSearch">
+      </div>
+      <button class="btn btn-primary" id="topBtn" onclick="openMainModal()">+ Nuevo</button>
+    </div>
+  </div>
+  <div id="content"></div>
+</div>
+</div>
+
+<!-- MODAL -->
+<div class="modal-overlay" id="modal">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title" id="modalTitle">Nuevo Registro</div>
+      <button class="modal-close" onclick="closeModal()">✕</button>
+    </div>
+    <div id="modalBody"></div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeModal()">Cancelar</button>
+      <button class="btn btn-primary" id="modalSaveBtn" onclick="saveModal()">Guardar</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ─── CONFIGURACIÓN (editable desde la app) ───────────────────────────────────
+let CONFIG = {
+  appName: 'GestiónPro',
+  appIcon: '🏢',
+  appSlogan: 'Multi-Negocios',
+  moneda: 'RD$',
+  itbis: 18,
+};
+
+let NEGOCIOS = [
+  { id:'DG&MKT',  name:'Diseño Gráfico & Marketing',  color:'#7C3AED', emoji:'🎨' },
+  { id:'TIENDA1', name:'Tienda Online – Accesorios',   color:'#2563EB', emoji:'💎' },
+  { id:'TIENDA2', name:'Tienda Física – Boutique',     color:'#0D9488', emoji:'👗' },
+  { id:'TIENDA3', name:'Tienda Online – Artesanías',   color:'#EA580C', emoji:'🧼' },
+  { id:'TIENDA4', name:'Tienda Física – Belleza',      color:'#16A34A', emoji:'✨' },
+];
+
+// ─── DATOS ───────────────────────────────────────────────────────────────────
+let DB = {
+  inventario: [
+    {id:1,negocio:'DG&MKT', cat:'Servicios',   prod:'Diseño de Logo',           sku:'SRV-001', stock:null,  min:null,  costo:0,    precio:3500, estado:'Activo'},
+    {id:2,negocio:'DG&MKT', cat:'Servicios',   prod:'Pack Redes Sociales x10',  sku:'SRV-002', stock:null,  min:null,  costo:0,    precio:2800, estado:'Activo'},
+    {id:3,negocio:'TIENDA1',cat:'Accesorios',  prod:'Collar Bohemio',           sku:'ACC-001', stock:45,    min:10,    costo:180,  precio:450,  estado:'OK'},
+    {id:4,negocio:'TIENDA1',cat:'Accesorios',  prod:'Aretes Plata 925',         sku:'ACC-002', stock:8,     min:5,     costo:320,  precio:780,  estado:'BAJO'},
+    {id:5,negocio:'TIENDA2',cat:'Ropa',        prod:'Vestido Floral',           sku:'ROP-001', stock:22,    min:8,     costo:850,  precio:1950, estado:'OK'},
+    {id:6,negocio:'TIENDA3',cat:'Artesanía',   prod:'Jabón de Avena',           sku:'ART-001', stock:60,    min:20,    costo:45,   precio:150,  estado:'OK'},
+    {id:7,negocio:'TIENDA3',cat:'Artesanía',   prod:'Vela de Coco',             sku:'ART-002', stock:3,     min:15,    costo:85,   precio:220,  estado:'AGOTADO'},
+    {id:8,negocio:'TIENDA4',cat:'Belleza',     prod:'Crema Hidratante',         sku:'BEL-001', stock:35,    min:10,    costo:120,  precio:380,  estado:'OK'},
+  ],
+  ventas: [
+    {id:'V-001',negocio:'TIENDA3',fecha:'2026-06-15',cliente:'Ana García',      prod:'Jabón de Avena x3',       qty:3,  precio:150,  desc:0,  metodo:'Efectivo',      estado:'Pagado'},
+    {id:'V-002',negocio:'TIENDA1',fecha:'2026-06-15',cliente:'Carlos Marte',    prod:'Aretes Plata 925',        qty:1,  precio:780,  desc:10, metodo:'Tarjeta',       estado:'Pagado'},
+    {id:'V-003',negocio:'DG&MKT', fecha:'2026-06-14',cliente:'Inversiones XY', prod:'Diseño de Logo',          qty:1,  precio:3500, desc:0,  metodo:'Transferencia', estado:'50% Pago'},
+    {id:'V-004',negocio:'TIENDA2',fecha:'2026-06-13',cliente:'Rosa Familia',    prod:'Vestido Floral Talla M',  qty:2,  precio:1950, desc:15, metodo:'Tarjeta',       estado:'Pagado'},
+    {id:'V-005',negocio:'TIENDA4',fecha:'2026-06-12',cliente:'Sofia Almonte',   prod:'Crema Hidratante x2',     qty:2,  precio:380,  desc:0,  metodo:'Efectivo',      estado:'Pagado'},
+  ],
+  pedidos: [
+    {id:'P-001',negocio:'TIENDA3',fecha:'2026-06-10',cliente:'Josefina Reyes',    tel:'809-555-1234',prod:'Jabón Avena x10 personalizado',qty:10,precio:150,entrega:'2026-06-18',estado:'En Proceso',notas:'Con etiquetas personalizadas'},
+    {id:'P-002',negocio:'DG&MKT', fecha:'2026-06-12',cliente:'Tech Solutions SRL',tel:'809-555-5678',prod:'Diseño campaña redes sociales',qty:1, precio:8500,entrega:'2026-06-25',estado:'Pendiente',notas:'Requiere brief del cliente'},
+    {id:'P-003',negocio:'TIENDA4',fecha:'2026-06-14',cliente:'Centro Spa Relax',  tel:'809-555-9012',prod:'Crema Hidratante x20 unidades', qty:20,precio:380,entrega:'2026-06-20',estado:'En Proceso',notas:'Pedido corporativo'},
+    {id:'P-004',negocio:'TIENDA2',fecha:'2026-06-15',cliente:'María Fernández',   tel:'849-555-3456',prod:'Vestido Floral Talla L (reserva)',qty:1,precio:1950,entrega:'2026-06-22',estado:'Pendiente',notas:'Abono de RD$500'},
+  ],
+  cotizaciones: [
+    {id:'COT-001',negocio:'DG&MKT', fecha:'2026-06-10',cliente:'Tech Solutions SRL',items:[{desc:'Diseño de Logo Corporativo',qty:1,precio:3500,desc_pct:0},{desc:'Manual de Marca (PDF)',qty:1,precio:2000,desc_pct:10}],estado:'Aprobada',validez:'2026-06-30'},
+    {id:'COT-002',negocio:'TIENDA3',fecha:'2026-06-13',cliente:'Spa Bella Vida',    items:[{desc:'Jabón de Avena x50 unidades',qty:50,precio:150,desc_pct:15}],estado:'Pendiente',validez:'2026-06-28'},
+  ],
+  facturas: [
+    {id:'F-001',cot:'COT-001',negocio:'DG&MKT', fecha:'2026-06-10',cliente:'Tech Solutions SRL',subtotal:3500,abono:1750,estado:'Parcial'},
+    {id:'F-002',cot:'',       negocio:'TIENDA3',fecha:'2026-06-12',cliente:'Josefina Reyes',    subtotal:1500,abono:1500,estado:'Pagado'},
+    {id:'F-003',cot:'',       negocio:'TIENDA2',fecha:'2026-06-13',cliente:'Rosa Familia',      subtotal:3900,abono:3900,estado:'Pagado'},
+    {id:'F-004',cot:'',       negocio:'TIENDA4',fecha:'2026-06-14',cliente:'Centro Spa Relax',  subtotal:7600,abono:0,   estado:'Pendiente'},
+  ],
+  gastos: [
+    {id:1,negocio:'TIENDA2',fecha:'2026-06-01',cat:'Alquiler',          desc:'Renta local mes de junio',      prov:'Propietario Méndez', monto:18000,itbis:0,   metodo:'Transferencia'},
+    {id:2,negocio:'TIENDA3',fecha:'2026-06-03',cat:'Materias Primas',   desc:'Aceite de coco, soja y cera',   prov:'Distribuidora RD',   monto:4500, itbis:810, metodo:'Tarjeta'},
+    {id:3,negocio:'DG&MKT', fecha:'2026-06-05',cat:'Servicios Públicos',desc:'Internet fibra óptica junio',   prov:'Claro RD',           monto:2800, itbis:504, metodo:'Débito Auto'},
+    {id:4,negocio:'TIENDA4',fecha:'2026-06-07',cat:'Materias Primas',   desc:'Ingredientes cremas junio',     prov:'Lab. Natural SRL',   monto:6200, itbis:1116,metodo:'Transferencia'},
+    {id:5,negocio:'TIENDA1',fecha:'2026-06-10',cat:'Marketing',         desc:'Anuncios Facebook/Instagram',   prov:'Meta Ads',           monto:3500, itbis:0,   metodo:'Tarjeta'},
+    {id:6,negocio:'TIENDA2',fecha:'2026-06-12',cat:'Empleados',         desc:'Salario empleada Julio Reyes',  prov:'',                   monto:12000,itbis:0,   metodo:'Transferencia'},
+    {id:7,negocio:'TIENDA3',fecha:'2026-06-14',cat:'Transporte',        desc:'Entregas y despachos semana 2', prov:'Motociclista',       monto:800,  itbis:0,   metodo:'Efectivo'},
+  ],
+  formulas: [
+    {id:'FORM-001',negocio:'TIENDA3',nombre:'Jabón de Avena con Miel',lote:20,unidad:'unidad',ingredientes:[
+      {ing:'Base de jabón glicerina', qty:500,unidad:'g',  costo:0.08},
+      {ing:'Harina de avena coloidal',qty:50, unidad:'g',  costo:0.12},
+      {ing:'Miel pura de abeja',      qty:15, unidad:'ml', costo:0.35},
+      {ing:'Aceite de almendras',     qty:20, unidad:'ml', costo:0.45},
+      {ing:'Fragancia de avena',      qty:10, unidad:'ml', costo:0.90},
+      {ing:'Vitamina E (tocoferol)',  qty:2,  unidad:'ml', costo:1.20},
+    ]},
+    {id:'FORM-002',negocio:'TIENDA4',nombre:'Crema Hidratante Natural',lote:30,unidad:'frasco',ingredientes:[
+      {ing:'Agua destilada',         qty:120,unidad:'ml', costo:0.05},
+      {ing:'Aceite de argán',        qty:30, unidad:'ml', costo:1.80},
+      {ing:'Manteca de karité',      qty:25, unidad:'g',  costo:1.20},
+      {ing:'Emulsionante (BTMS-50)', qty:10, unidad:'g',  costo:0.95},
+      {ing:'Vitamina E',             qty:2,  unidad:'ml', costo:1.20},
+      {ing:'Fragancia floral',       qty:5,  unidad:'ml', costo:1.10},
+    ]},
+  ],
+  produccion: [
+    {id:'FP-001',negocio:'TIENDA3',formula:'FORM-001',prod:'Jabón de Avena',   fecha:'2026-06-10',lote:'L-001',qty:20,materia:320,mano:200,indirect:80, resp:'María López'},
+    {id:'FP-002',negocio:'TIENDA3',formula:'FORM-001',prod:'Vela de Coco',     fecha:'2026-06-11',lote:'L-002',qty:15,materia:255,mano:150,indirect:60, resp:'María López'},
+    {id:'FP-003',negocio:'TIENDA4',formula:'FORM-002',prod:'Crema Hidratante', fecha:'2026-06-12',lote:'L-003',qty:30,materia:720,mano:300,indirect:120,resp:'Laura Díaz'},
+  ],
+};
+
+// ─── STATE ───────────────────────────────────────────────────────────────────
+let currentPage = 'dashboard';
+let currentBiz = 'all';
+let modalMode = '';
+let editingNegocioIdx = -1;
+
+// ─── PERSISTENCIA (localStorage) ─────────────────────────────────────────────
+function saveToStorage(){
+  try {
+    localStorage.setItem('gp_config',   JSON.stringify(CONFIG));
+    localStorage.setItem('gp_negocios', JSON.stringify(NEGOCIOS));
+    localStorage.setItem('gp_db',       JSON.stringify(DB));
+  } catch(e){}
+}
+function loadFromStorage(){
+  try {
+    const c = localStorage.getItem('gp_config');
+    const n = localStorage.getItem('gp_negocios');
+    const d = localStorage.getItem('gp_db');
+    if(c) CONFIG   = JSON.parse(c);
+    if(n) NEGOCIOS = JSON.parse(n);
+    if(d) DB       = JSON.parse(d);
+  } catch(e){}
+}
+
+// ─── HELPERS ─────────────────────────────────────────────────────────────────
+const f = n => isNaN(n)||n===null ? 'N/A' : CONFIG.moneda+(+n).toLocaleString('es-DO',{minimumFractionDigits:2,maximumFractionDigits:2});
+const pct = n => (+n).toFixed(1)+'%';
+const today = () => new Date().toISOString().split('T')[0];
+const negBadge = id => {
+  const b = NEGOCIOS.find(n=>n.id===id)||{name:id,color:'#94A3B8',emoji:'🏢'};
+  return `<span class="neg-badge" style="background:${b.color}18;color:${b.color}">${b.emoji} ${b.id}</span>`;
+};
+const stateBadge = s => {
+  const map = {
+    'OK':'badge-green','Activo':'badge-blue','Pagado':'badge-green','Aprobada':'badge-green',
+    'BAJO':'badge-yellow','Pendiente':'badge-yellow','50% Pago':'badge-yellow',
+    'AGOTADO':'badge-red','Cancelado':'badge-red',
+    'En Proceso':'badge-blue','En Diseño':'badge-blue',
+    'Listo':'badge-teal','Entregado':'badge-teal','Parcial':'badge-orange',
+  };
+  return `<span class="badge ${map[s]||'badge-purple'}">${s}</span>`;
+};
+const filtBiz = arr => currentBiz==='all' ? arr : arr.filter(r=>r.negocio===currentBiz);
+
+// ─── SIDEBAR ─────────────────────────────────────────────────────────────────
+function applyBranding(){
+  document.getElementById('sidebarIcon').textContent = CONFIG.appIcon;
+  document.getElementById('sidebarName').textContent = CONFIG.appName;
+  document.getElementById('sidebarSub').textContent  = CONFIG.appSlogan;
+  document.title = CONFIG.appName + ' · Multi-Negocios';
+}
+
+function renderBizPills(){
+  const c = document.getElementById('bizPills');
+  let h = `<div class="biz-pill ${currentBiz==='all'?'active':''}" onclick="setBiz('all')">
+    <span class="biz-dot" style="background:#94A3B8"></span><span>Todos</span>
+  </div>`;
+  NEGOCIOS.forEach(b=>{
+    h+=`<div class="biz-pill ${currentBiz===b.id?'active':''}" onclick="setBiz('${b.id}')">
+      <span class="biz-dot" style="background:${b.color}"></span><span>${b.emoji} ${b.name}</span>
+    </div>`;
+  });
+  c.innerHTML = h;
+}
+function setBiz(id){ currentBiz=id; renderBizPills(); renderPage(); }
+
+// ─── NAVEGACIÓN ──────────────────────────────────────────────────────────────
+const pageInfo = {
+  dashboard:      ['Dashboard',          'Resumen general de todos los negocios'],
+  inventario:     ['📦 Inventario',      'Control de stock y productos'],
+  ventas:         ['💰 Ventas',          'Registro de ventas'],
+  pedidos:        ['📋 Pedidos',         'Gestión y seguimiento de pedidos'],
+  cotizaciones:   ['💵 Cotizaciones',    'Presupuestos para clientes'],
+  facturas:       ['🧾 Facturas',        'Control de facturación y pagos'],
+  gastos:         ['💸 Gastos',          'Control de egresos mensuales'],
+  formulas:       ['🧪 Fórmulas',        'Recetas de productos artesanales'],
+  produccion:     ['🏭 Producción',      'Fichas de producción y costos'],
+  descuentos:     ['🏷️ Descuentos',     'Calculadora de precios y descuentos'],
+  configuracion:  ['⚙️ Configuración',  'Personaliza tu sistema'],
+};
+
+function showPage(page){
+  currentPage = page;
+  document.querySelectorAll('.nav-item').forEach(el=>el.classList.remove('active'));
+  const nav = document.getElementById('nav-'+page);
+  if(nav) nav.classList.add('active');
+  const info = pageInfo[page]||[page,''];
+  document.getElementById('pageTitle').textContent    = info[0];
+  document.getElementById('pageSubtitle').textContent = info[1];
+  const topBtn = document.getElementById('topBtn');
+  topBtn.style.display = page==='configuracion' ? 'none' : '';
+  renderPage();
+}
+
+function renderPage(){
+  const c = document.getElementById('content');
+  switch(currentPage){
+    case 'dashboard':     c.innerHTML = pageDashboard();    break;
+    case 'inventario':    c.innerHTML = pageInventario();   break;
+    case 'ventas':        c.innerHTML = pageVentas();       break;
+    case 'pedidos':       c.innerHTML = pagePedidos();      break;
+    case 'cotizaciones':  c.innerHTML = pageCotizaciones(); break;
+    case 'facturas':      c.innerHTML = pageFacturas();     break;
+    case 'gastos':        c.innerHTML = pageGastos();       break;
+    case 'formulas':      c.innerHTML = pageFormulas();     break;
+    case 'produccion':    c.innerHTML = pageProduccion();   break;
+    case 'descuentos':    c.innerHTML = pageDescuentos();   break;
+    case 'configuracion': c.innerHTML = pageConfiguracion();break;
+    default:              c.innerHTML = '<p>Página no encontrada</p>';
+  }
+  attachEvents();
+}
+
+// ═══════════════════════════════════════════════════════════════════════════════
+// PÁGINAS
+// ═══════════════════════════════════════════════════════════════════════════════
+
+function pageDashboard(){
+  const ventas  = filtBiz(DB.ventas);
+  const gastos  = filtBiz(DB.gastos);
+  const pedidos = filtBiz(DB.pedidos);
+  const inv     = filtBiz(DB.inventario);
+  const totalVentas = ventas.reduce((s,v)=>s+v.qty*v.precio*(1-v.desc/100),0);
+  const totalGastos = gastos.reduce((s,g)=>s+g.monto+g.itbis,0);
+  const pedActive   = pedidos.filter(p=>['Pendiente','En Proceso'].includes(p.estado)).length;
+  const alertas     = inv.filter(i=>i.estado==='AGOTADO'||i.estado==='BAJO');
+
+  let alerts='';
+  if(alertas.length)
+    alerts=`<div class="alert alert-red">⚠️ <strong>${alertas.length} producto(s)</strong> con stock bajo o agotado en inventario.</div>`;
+
+  const kpis = `<div class="kpi-grid">
+    <div class="kpi-card" style="border-color:var(--green)">
+      <div class="kpi-label">Ventas Totales</div>
+      <div class="kpi-value" style="color:var(--green)">${f(totalVentas)}</div>
+      <div class="kpi-sub">${ventas.length} transacciones</div>
+    </div>
+    <div class="kpi-card" style="border-color:var(--red)">
+      <div class="kpi-label">Gastos Totales</div>
+      <div class="kpi-value" style="color:var(--red)">${f(totalGastos)}</div>
+      <div class="kpi-sub">${gastos.length} egresos registrados</div>
+    </div>
+    <div class="kpi-card" style="border-color:var(--blue)">
+      <div class="kpi-label">Ganancia Neta</div>
+      <div class="kpi-value" style="color:var(--navy)">${f(totalVentas-totalGastos)}</div>
+      <div class="kpi-sub">Margen: ${totalVentas>0?pct((totalVentas-totalGastos)/totalVentas*100):'0%'}</div>
+    </div>
+    <div class="kpi-card" style="border-color:var(--orange)">
+      <div class="kpi-label">Pedidos Activos</div>
+      <div class="kpi-value" style="color:var(--orange)">${pedActive}</div>
+      <div class="kpi-sub">De ${pedidos.length} pedidos totales</div>
+    </div>
+  </div>`;
+
+  let bizTable = '<div class="card"><div class="card-header"><div class="card-title">📊 Desempeño por Negocio</div></div><div class="table-wrap"><table><thead><tr><th>Negocio</th><th>Ventas</th><th>Gastos</th><th>Ganancia</th><th>Margen</th></tr></thead><tbody>';
+  NEGOCIOS.forEach(b=>{
+    const vt = DB.ventas.filter(v=>v.negocio===b.id).reduce((s,v)=>s+v.qty*v.precio*(1-v.desc/100),0);
+    const gt = DB.gastos.filter(g=>g.negocio===b.id).reduce((s,g)=>s+g.monto+g.itbis,0);
+    const gan=vt-gt; const mg=vt>0?((gan/vt)*100).toFixed(1):0;
+    bizTable+=`<tr>
+      <td>${negBadge(b.id)} <strong>${b.name}</strong></td>
+      <td style="color:var(--green);font-weight:700">${f(vt)}</td>
+      <td style="color:var(--red)">${f(gt)}</td>
+      <td style="font-weight:700;color:${gan>=0?'var(--navy)':'var(--red)'}">${f(gan)}</td>
+      <td><span class="badge ${mg>=30?'badge-green':mg>=10?'badge-yellow':'badge-red'}">${mg}%</span></td>
+    </tr>`;
+  });
+  bizTable+='</tbody></table></div></div>';
+
+  const lastV=[...DB.ventas].slice(-4).reverse();
+  let lastVentas='<div class="card"><div class="card-header"><div class="card-title">💰 Últimas Ventas</div><button class="btn btn-outline btn-sm" onclick="showPage(\'ventas\')">Ver todas →</button></div><div class="table-wrap"><table><thead><tr><th>Fecha</th><th>Negocio</th><th>Cliente</th><th>Producto</th><th>Total</th><th>Estado</th></tr></thead><tbody>';
+  lastV.forEach(v=>{
+    const tot=v.qty*v.precio*(1-v.desc/100);
+    lastVentas+=`<tr><td>${v.fecha}</td><td>${negBadge(v.negocio)}</td><td>${v.cliente}</td><td>${v.prod}</td><td style="font-weight:700;color:var(--green)">${f(tot)}</td><td>${stateBadge(v.estado)}</td></tr>`;
+  });
+  lastVentas+='</tbody></table></div></div>';
+  return alerts+kpis+bizTable+lastVentas;
+}
+
+function pageInventario(){
+  const data=filtBiz(DB.inventario);
+  const alerts=data.filter(i=>i.estado==='AGOTADO'||i.estado==='BAJO');
+  let alertHtml=alerts.length?`<div class="alert alert-red">⚠️ ${alerts.map(a=>`<strong>${a.prod}</strong>`).join(', ')} — necesitan reposición.</div>`:'';
+  let rows='';
+  data.forEach(item=>{
+    const margin=item.costo>0&&item.precio>0?((item.precio-item.costo)/item.precio*100).toFixed(1):0;
+    const pct_stock=item.stock&&item.min?Math.min(100,Math.round(item.stock/Math.max(item.min*3,1)*100)):100;
+    const barColor=item.estado==='OK'?'var(--green)':item.estado==='BAJO'?'var(--yellow)':'var(--red)';
+    rows+=`<tr>
+      <td>${negBadge(item.negocio)}</td>
+      <td><span style="color:var(--gray5);font-size:11px">${item.cat}</span><br><strong>${item.prod}</strong></td>
+      <td><code style="font-size:11px;color:var(--gray5)">${item.sku}</code></td>
+      <td>${item.stock!==null?`<div style="display:flex;align-items:center;gap:8px"><span style="font-weight:700">${item.stock}</span><div class="stock-bar"><div class="stock-fill" style="width:${pct_stock}%;background:${barColor}"></div></div></div>`:'—'}</td>
+      <td>${item.min!==null?item.min:'—'}</td>
+      <td>${f(item.costo)}</td>
+      <td style="font-weight:700;color:var(--navy)">${f(item.precio)}</td>
+      <td>${margin?`<span style="color:var(--teal);font-weight:700">${margin}%</span>`:'—'}</td>
+      <td>${stateBadge(item.estado)}</td>
+      <td><button class="btn btn-outline btn-sm" onclick="editItem('inventario',${item.id})">✏️</button></td>
+    </tr>`;
+  });
+  return alertHtml+`<div class="card">
+    <div class="card-header">
+      <div class="card-title">📦 Stock de Productos (${data.length})</div>
+      <button class="btn btn-primary btn-sm" onclick="openMainModal()">+ Agregar Producto</button>
+    </div>
+    <div class="table-wrap"><table>
+      <thead><tr><th>Negocio</th><th>Producto</th><th>SKU</th><th>Stock</th><th>Mín.</th><th>Costo</th><th>Precio</th><th>Margen</th><th>Estado</th><th></th></tr></thead>
+      <tbody>${rows}</tbody>
+    </table></div></div>`;
+}
+
+function pageVentas(){
+  const data=filtBiz(DB.ventas);
+  const total=data.reduce((s,v)=>s+v.qty*v.precio*(1-v.desc/100),0);
+  let rows='';
+  data.forEach(v=>{
+    const tot=v.qty*v.precio*(1-v.desc/100);
+    rows+=`<tr>
+      <td><strong>${v.id}</strong></td><td>${negBadge(v.negocio)}</td><td>${v.fecha}</td>
+      <td>${v.cliente}</td><td>${v.prod}</td>
+      <td style="text-align:center">${v.qty}</td><td>${f(v.precio)}</td>
+      <td>${v.desc?`<span class="badge badge-orange">-${v.desc}%</span>`:'—'}</td>
+      <td style="font-weight:800;color:var(--green)">${f(tot)}</td>
+      <td><span class="badge badge-blue">${v.metodo}</span></td>
+      <td>${stateBadge(v.estado)}</td>
+    </tr>`;
+  });
+  return `
+  <div class="kpi-grid" style="grid-template-columns:repeat(3,1fr)">
+    <div class="kpi-card" style="border-color:var(--green)"><div class="kpi-label">Total Ventas</div><div class="kpi-value" style="color:var(--green)">${f(total)}</div></div>
+    <div class="kpi-card" style="border-color:var(--blue)"><div class="kpi-label">N° Ventas</div><div class="kpi-value" style="color:var(--blue)">${data.length}</div></div>
+    <div class="kpi-card" style="border-color:var(--orange)"><div class="kpi-label">Ticket Promedio</div><div class="kpi-value" style="color:var(--orange)">${f(data.length?total/data.length:0)}</div></div>
+  </div>
+  <div class="card">
+    <div class="card-header"><div class="card-title">💰 Registro de Ventas</div><button class="btn btn-success btn-sm" onclick="openMainModal()">+ Registrar Venta</button></div>
+    <div class="table-wrap"><table>
+      <thead><tr><th>N°</th><th>Negocio</th><th>Fecha</th><th>Cliente</th><th>Producto</th><th>Cant.</th><th>Precio</th><th>Desc.</th><th>Total</th><th>Método</th><th>Estado</th></tr></thead>
+      <tbody>${rows}</tbody>
+    </table></div>
+  </div>`;
+}
+
+function pagePedidos(){
+  const data=filtBiz(DB.pedidos);
+  let rows='';
+  data.forEach(p=>{
+    const tot=p.qty*p.precio;
+    rows+=`<tr>
+      <td><strong>${p.id}</strong></td><td>${negBadge(p.negocio)}</td><td>${p.fecha}</td>
+      <td><strong>${p.cliente}</strong><br><span style="color:var(--gray4);font-size:11px">${p.tel}</span></td>
+      <td>${p.prod}</td><td style="text-align:center">${p.qty}</td>
+      <td style="font-weight:700;color:var(--blue)">${f(tot)}</td>
+      <td>${p.entrega}</td><td>${stateBadge(p.estado)}</td>
+      <td style="color:var(--gray5);font-size:12px">${p.notas}</td>
+    </tr>`;
+  });
+  return `
+  <div class="kpi-grid" style="grid-template-columns:repeat(3,1fr)">
+    <div class="kpi-card" style="border-color:var(--blue)"><div class="kpi-label">Activos</div><div class="kpi-value" style="color:var(--blue)">${data.filter(p=>['Pendiente','En Proceso'].includes(p.estado)).length}</div></div>
+    <div class="kpi-card" style="border-color:var(--yellow)"><div class="kpi-label">Pendientes</div><div class="kpi-value" style="color:var(--yellow)">${data.filter(p=>p.estado==='Pendiente').length}</div></div>
+    <div class="kpi-card" style="border-color:var(--teal)"><div class="kpi-label">Entregados</div><div class="kpi-value" style="color:var(--teal)">${data.filter(p=>p.estado==='Entregado').length}</div></div>
+  </div>
+  <div class="card">
+    <div class="card-header"><div class="card-title">📋 Gestión de Pedidos</div><button class="btn btn-primary btn-sm" onclick="openMainModal()">+ Nuevo Pedido</button></div>
+    <div class="table-wrap"><table>
+      <thead><tr><th>N°</th><th>Negocio</th><th>Fecha</th><th>Cliente</th><th>Producto</th><th>Cant.</th><th>Total</th><th>Entrega</th><th>Estado</th><th>Notas</th></tr></thead>
+      <tbody>${rows}</tbody>
+    </table></div>
+  </div>`;
+}
+
+function pageCotizaciones(){
+  const data=filtBiz(DB.cotizaciones);
+  let cards='';
+  data.forEach(cot=>{
+    const subtotal=cot.items.reduce((s,i)=>s+i.qty*i.precio*(1-i.desc_pct/100),0);
+    const itbisAmt=subtotal*(CONFIG.itbis/100);
+    let itemRows='';
+    cot.items.forEach((it,idx)=>{
+      const sub=it.qty*it.precio*(1-it.desc_pct/100);
+      itemRows+=`<tr><td>${idx+1}</td><td>${it.desc}</td><td style="text-align:center">${it.qty}</td><td>${f(it.precio)}</td><td>${it.desc_pct?it.desc_pct+'%':'—'}</td><td style="font-weight:700;color:var(--orange)">${f(sub)}</td></tr>`;
+    });
+    cards+=`<div class="card" style="margin-bottom:20px">
+      <div class="card-header">
+        <div>
+          <div class="card-title">${negBadge(cot.negocio)} ${cot.id}</div>
+          <div style="font-size:12px;color:var(--gray5);margin-top:4px">Cliente: <strong>${cot.cliente}</strong> · Fecha: ${cot.fecha} · Válida: ${cot.validez}</div>
+        </div>
+        <div>${stateBadge(cot.estado)}</div>
+      </div>
+      <div class="table-wrap"><table>
+        <thead><tr><th>#</th><th>Descripción</th><th>Cant.</th><th>Precio</th><th>Desc.</th><th>Subtotal</th></tr></thead>
+        <tbody>${itemRows}</tbody>
+      </table></div>
+      <div style="padding:16px 20px;text-align:right;border-top:1px solid var(--gray3)">
+        <div style="display:inline-grid;grid-template-columns:auto auto;gap:6px 24px;text-align:right">
+          <span style="color:var(--gray5)">Subtotal:</span><span style="font-weight:700">${f(subtotal)}</span>
+          <span style="color:var(--gray5)">ITBIS (${CONFIG.itbis}%):</span><span>${f(itbisAmt)}</span>
+          <span style="color:var(--navy);font-weight:700;font-size:15px">TOTAL:</span>
+          <span style="color:var(--orange);font-weight:800;font-size:18px">${f(subtotal+itbisAmt)}</span>
+        </div>
+      </div>
+    </div>`;
+  });
+  return `<div style="display:flex;justify-content:flex-end;margin-bottom:16px">
+    <button class="btn btn-primary" onclick="openMainModal()">+ Nueva Cotización</button>
+  </div>${cards}`;
+}
+
+function pageFacturas(){
+  const data=filtBiz(DB.facturas);
+  const totalPend=data.filter(f=>f.estado!=='Pagado').reduce((s,fa)=>s+(fa.subtotal*(1+CONFIG.itbis/100)-fa.abono),0);
+  let rows='';
+  data.forEach(fac=>{
+    const itbisAmt=fac.subtotal*(CONFIG.itbis/100);
+    const total=fac.subtotal+itbisAmt;
+    const saldo=total-fac.abono;
+    rows+=`<tr>
+      <td><strong>${fac.id}</strong></td>
+      <td style="font-size:11px;color:var(--gray5)">${fac.cot||'—'}</td>
+      <td>${negBadge(fac.negocio)}</td><td>${fac.fecha}</td>
+      <td><strong>${fac.cliente}</strong></td>
+      <td>${f(fac.subtotal)}</td><td>${f(itbisAmt)}</td>
+      <td style="font-weight:800;color:var(--navy)">${f(total)}</td>
+      <td style="color:var(--green);font-weight:700">${f(fac.abono)}</td>
+      <td style="font-weight:700;color:${saldo>0?'var(--red)':'var(--green)'}">${f(saldo)}</td>
+      <td>${stateBadge(fac.estado)}</td>
+    </tr>`;
+  });
+  return `
+  <div class="kpi-grid" style="grid-template-columns:repeat(3,1fr)">
+    <div class="kpi-card" style="border-color:var(--red)"><div class="kpi-label">Saldo Pendiente</div><div class="kpi-value" style="color:var(--red)">${f(totalPend)}</div></div>
+    <div class="kpi-card" style="border-color:var(--green)"><div class="kpi-label">Facturas Pagadas</div><div class="kpi-value" style="color:var(--green)">${data.filter(f=>f.estado==='Pagado').length}</div></div>
+    <div class="kpi-card" style="border-color:var(--orange)"><div class="kpi-label">Parciales</div><div class="kpi-value" style="color:var(--orange)">${data.filter(f=>f.estado==='Parcial').length}</div></div>
+  </div>
+  <div class="card">
+    <div class="card-header"><div class="card-title">🧾 Facturas</div><button class="btn btn-primary btn-sm" onclick="openMainModal()">+ Nueva Factura</button></div>
+    <div class="table-wrap"><table>
+      <thead><tr><th>N° Factura</th><th>N° Cotiz.</th><th>Negocio</th><th>Fecha</th><th>Cliente</th><th>Subtotal</th><th>ITBIS</th><th>Total</th><th>Abono</th><th>Saldo</th><th>Estado</th></tr></thead>
+      <tbody>${rows}</tbody>
+    </table></div>
+  </div>`;
+}
+
+function pageGastos(){
+  const data=filtBiz(DB.gastos);
+  const totalGasto=data.reduce((s,g)=>s+g.monto+g.itbis,0);
+  const byCat={};
+  data.forEach(g=>{const k=g.cat;byCat[k]=(byCat[k]||0)+g.monto+g.itbis;});
+  let catRows='';
+  Object.entries(byCat).sort((a,b)=>b[1]-a[1]).forEach(([cat,tot])=>{
+    catRows+=`<tr><td>${cat}</td><td style="font-weight:700;color:var(--red)">${f(tot)}</td><td><span style="font-size:12px;color:var(--gray5)">${pct(tot/totalGasto*100)}</span></td></tr>`;
+  });
+  let rows='';
+  data.forEach(g=>{
+    rows+=`<tr>
+      <td>${g.fecha}</td><td>${negBadge(g.negocio)}</td>
+      <td><span class="badge badge-orange">${g.cat}</span></td>
+      <td>${g.desc}</td><td style="color:var(--gray5);font-size:12px">${g.prov}</td>
+      <td style="font-weight:700">${f(g.monto)}</td>
+      <td>${g.itbis?f(g.itbis):'—'}</td>
+      <td style="font-weight:800;color:var(--red)">${f(g.monto+g.itbis)}</td>
+      <td><span class="badge badge-blue">${g.metodo}</span></td>
+    </tr>`;
+  });
+  return `
+  <div style="display:grid;grid-template-columns:1fr 300px;gap:20px">
+    <div>
+      <div class="kpi-grid" style="grid-template-columns:1fr 1fr">
+        <div class="kpi-card" style="border-color:var(--red)"><div class="kpi-label">Total Gastos</div><div class="kpi-value" style="color:var(--red)">${f(totalGasto)}</div></div>
+        <div class="kpi-card" style="border-color:var(--orange)"><div class="kpi-label">N° Egresos</div><div class="kpi-value" style="color:var(--orange)">${data.length}</div></div>
+      </div>
+      <div class="card">
+        <div class="card-header"><div class="card-title">💸 Gastos del Mes</div><button class="btn btn-danger btn-sm" onclick="openMainModal()">+ Registrar Gasto</button></div>
+        <div class="table-wrap"><table>
+          <thead><tr><th>Fecha</th><th>Negocio</th><th>Categoría</th><th>Descripción</th><th>Proveedor</th><th>Monto</th><th>ITBIS</th><th>Total</th><th>Método</th></tr></thead>
+          <tbody>${rows}</tbody>
+        </table></div>
+      </div>
+    </div>
+    <div>
+      <div class="card">
+        <div class="card-header"><div class="card-title">📊 Por Categoría</div></div>
+        <div class="table-wrap"><table>
+          <thead><tr><th>Categoría</th><th>Total</th><th>%</th></tr></thead>
+          <tbody>${catRows}</tbody>
+        </table></div>
+      </div>
+    </div>
+  </div>`;
+}
+
+function pageFormulas(){
+  const data=filtBiz(DB.formulas);
+  let html='';
+  data.forEach(form=>{
+    const costLote=form.ingredientes.reduce((s,i)=>s+i.qty*i.costo,0);
+    const costUnit=costLote/form.lote;
+    const precioSug=costUnit*3.5;
+    let ingRows='';
+    form.ingredientes.forEach(ing=>{
+      const tot=ing.qty*ing.costo;
+      ingRows+=`<div class="formula-ing">
+        <div>
+          <div style="font-size:13px;font-weight:600">${ing.ing}</div>
+          <div style="font-size:11px;color:var(--gray4)">${ing.qty} ${ing.unidad} × ${f(ing.costo)}</div>
+        </div>
+        <div class="formula-cost">${f(tot)}</div>
+      </div>`;
+    });
+    html+=`<div class="card" style="margin-bottom:20px">
+      <div class="card-header">
+        <div>
+          <div class="card-title">🧪 ${form.nombre}</div>
+          <div style="font-size:12px;color:var(--gray5)">${negBadge(form.negocio)} · Lote: <strong>${form.lote} ${form.unidad}s</strong></div>
+        </div>
+        <button class="btn btn-outline btn-sm" onclick="showPage('produccion')">🏭 Crear Lote</button>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 280px;gap:0">
+        <div style="border-right:1px solid var(--gray3)">${ingRows}</div>
+        <div style="padding:20px">
+          <div class="calc-result" style="background:var(--green-l)">
+            <div style="font-size:11px;font-weight:700;color:var(--gray5);text-transform:uppercase;letter-spacing:.06em;margin-bottom:10px">Análisis de Costos</div>
+            <div class="calc-row"><span class="calc-label">Costo del Lote</span><span class="calc-val" style="color:var(--teal)">${f(costLote)}</span></div>
+            <div class="calc-row"><span class="calc-label">Costo por Unidad</span><span class="calc-val" style="color:var(--navy)">${f(costUnit)}</span></div>
+            <div class="calc-row" style="border:none"><span class="calc-label" style="font-weight:700">Precio Sugerido (×3.5)</span><span class="calc-val" style="color:var(--green);font-size:18px">${f(precioSug)}</span></div>
+          </div>
+        </div>
+      </div>
+    </div>`;
+  });
+  return `<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px">
+    <div style="font-size:14px;color:var(--gray5)">${data.length} fórmula(s) registrada(s)</div>
+    <button class="btn btn-primary" onclick="openMainModal()">+ Nueva Fórmula</button>
+  </div>${html}`;
+}
+
+function pageProduccion(){
+  const data=filtBiz(DB.produccion);
+  const totalProd=data.reduce((s,p)=>s+p.materia+p.mano+p.indirect,0);
+  let rows='';
+  data.forEach(p=>{
+    const total=p.materia+p.mano+p.indirect;
+    const costUnit=total/p.qty;
+    rows+=`<tr>
+      <td><strong>${p.id}</strong></td><td>${negBadge(p.negocio)}</td>
+      <td><strong>${p.prod}</strong></td><td>${p.fecha}</td>
+      <td><code style="font-size:11px">${p.lote}</code></td>
+      <td style="text-align:center;font-weight:700">${p.qty}</td>
+      <td>${f(p.materia)}</td><td>${f(p.mano)}</td><td>${f(p.indirect)}</td>
+      <td style="font-weight:800;color:var(--navy)">${f(total)}</td>
+      <td style="font-weight:700;color:var(--orange)">${f(costUnit)}</td>
+      <td>${p.resp}</td>
+    </tr>`;
+  });
+  return `
+  <div class="kpi-grid" style="grid-template-columns:repeat(3,1fr)">
+    <div class="kpi-card" style="border-color:var(--orange)"><div class="kpi-label">Lotes Producidos</div><div class="kpi-value" style="color:var(--orange)">${data.length}</div></div>
+    <div class="kpi-card" style="border-color:var(--teal)"><div class="kpi-label">Unidades Totales</div><div class="kpi-value" style="color:var(--teal)">${data.reduce((s,p)=>s+p.qty,0)}</div></div>
+    <div class="kpi-card" style="border-color:var(--purple)"><div class="kpi-label">Costo Total Producción</div><div class="kpi-value" style="color:var(--purple)">${f(totalProd)}</div></div>
+  </div>
+  <div class="card">
+    <div class="card-header"><div class="card-title">🏭 Fichas de Producción</div><button class="btn btn-primary btn-sm" onclick="openMainModal()">+ Nueva Ficha</button></div>
+    <div class="table-wrap"><table>
+      <thead><tr><th>N° Ficha</th><th>Negocio</th><th>Producto</th><th>Fecha</th><th>Lote</th><th>Qty</th><th>Materia Prima</th><th>Mano de Obra</th><th>Indirecto</th><th>Costo Total</th><th>Costo/Unit.</th><th>Responsable</th></tr></thead>
+      <tbody>${rows}</tbody>
+    </table></div>
+  </div>`;
+}
+
+function pageDescuentos(){
+  return `
+  <div style="display:grid;grid-template-columns:380px 1fr;gap:24px;align-items:start">
+    <div class="card">
+      <div class="card-header"><div class="card-title">🏷️ Calculadora</div></div>
+      <div class="form-grid">
+        <div class="form-group">
+          <label class="form-label">Precio Original (${CONFIG.moneda})</label>
+          <input class="form-control" type="number" id="calcPrecio" value="1000" oninput="calcDesc()">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Descuento (%)</label>
+          <input class="form-control" type="number" id="calcDescPct" value="15" min="0" max="100" oninput="calcDesc()">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Cantidad</label>
+          <input class="form-control" type="number" id="calcQty" value="1" min="1" oninput="calcDesc()">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Incluir ITBIS ${CONFIG.itbis}%</label>
+          <select class="form-control" id="calcItbis" onchange="calcDesc()">
+            <option value="0">No incluir ITBIS</option>
+            <option value="1">Incluir ITBIS</option>
+          </select>
+        </div>
+      </div>
+      <div id="calcResult"></div>
+    </div>
+    <div class="card">
+      <div class="card-header"><div class="card-title">📊 Tabla Comparativa de Descuentos</div></div>
+      <div class="table-wrap"><table>
+        <thead><tr><th>Producto</th><th>Precio Orig.</th><th>5%</th><th>10%</th><th>15%</th><th>20%</th><th>25%</th><th>30%</th></tr></thead>
+        <tbody id="descTable"></tbody>
+      </table></div>
+    </div>
+  </div>`;
+}
+
+function calcDesc(){
+  const p=+document.getElementById('calcPrecio').value||0;
+  const d=+document.getElementById('calcDescPct').value||0;
+  const q=+document.getElementById('calcQty').value||1;
+  const itbisOn=+document.getElementById('calcItbis').value;
+  const descMonto=p*d/100;
+  const precioDesc=p-descMonto;
+  const totalBase=precioDesc*q;
+  const totalItbis=totalBase*(itbisOn?CONFIG.itbis/100:0);
+  const total=totalBase+totalItbis;
+  const ahorro=(p-precioDesc)*q;
+  document.getElementById('calcResult').innerHTML=`
+  <div class="calc-result" style="margin:0 20px 20px;background:var(--green-l)">
+    <div class="calc-row"><span class="calc-label">Monto del descuento</span><span class="calc-val" style="color:var(--red)">-${f(descMonto)}</span></div>
+    <div class="calc-row"><span class="calc-label">Precio con descuento</span><span class="calc-val">${f(precioDesc)}</span></div>
+    ${itbisOn?`<div class="calc-row"><span class="calc-label">ITBIS (${CONFIG.itbis}%)</span><span class="calc-val">${f(totalItbis)}</span></div>`:''}
+    <div class="calc-row"><span class="calc-label">Total (× ${q})</span><span class="calc-val" style="color:var(--green);font-size:20px">${f(total)}</span></div>
+    <div class="calc-row" style="border:none"><span class="calc-label" style="color:var(--orange)">💰 Ahorro total</span><span class="calc-val" style="color:var(--orange)">${f(ahorro)}</span></div>
+  </div>`;
+  const prods=DB.inventario.filter(i=>i.precio>0);
+  let tRows='';
+  prods.forEach(item=>{
+    tRows+=`<tr><td><strong>${item.prod}</strong></td><td>${f(item.precio)}</td>`;
+    [5,10,15,20,25,30].forEach(p=>{tRows+=`<td style="color:var(--green);font-weight:700">${f(item.precio*(1-p/100))}</td>`;});
+    tRows+='</tr>';
+  });
+  const el=document.getElementById('descTable');
+  if(el) el.innerHTML=tRows;
+}
+
+// ─── PÁGINA CONFIGURACIÓN ────────────────────────────────────────────────────
+function pageConfiguracion(){
+  let bizRows='';
+  NEGOCIOS.forEach((b,i)=>{
+    bizRows+=`
+    <div class="settings-biz-card" id="bizCard_${i}">
+      <input type="color" class="color-preview" value="${b.color}" onchange="NEGOCIOS[${i}].color=this.value;renderBizPills();" title="Color del negocio">
+      <div class="form-group" style="margin:0">
+        <label class="form-label">Emoji / Ícono</label>
+        <input class="form-control" value="${b.emoji}" maxlength="4" oninput="NEGOCIOS[${i}].emoji=this.value;renderBizPills();">
+      </div>
+      <div class="form-group" style="margin:0">
+        <label class="form-label">Nombre del Negocio</label>
+        <input class="form-control" value="${b.name}" oninput="NEGOCIOS[${i}].name=this.value;renderBizPills();">
+      </div>
+      <div class="form-group" style="margin:0">
+        <label class="form-label">ID / Código</label>
+        <input class="form-control" value="${b.id}" oninput="NEGOCIOS[${i}].id=this.value;">
+      </div>
+      <div style="display:flex;align-items:flex-end;padding-bottom:2px">
+        <span class="neg-badge" style="background:${b.color}18;color:${b.color}">${b.emoji} ${b.id}</span>
+      </div>
+      <div style="display:flex;align-items:flex-end;padding-bottom:2px">
+        <button class="btn btn-danger btn-sm" onclick="deleteNegocio(${i})" title="Eliminar">🗑️</button>
+      </div>
+    </div>`;
+  });
+
+  return `
+  <div style="max-width:860px">
+
+    <!-- Identidad de la App -->
+    <div class="settings-section">
+      <div class="settings-title">🏢 Identidad de la Aplicación</div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Ícono de la App</label>
+          <input class="form-control" id="cfg_icon" value="${CONFIG.appIcon}" maxlength="4" placeholder="🏢">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Nombre de la Aplicación</label>
+          <input class="form-control" id="cfg_name" value="${CONFIG.appName}" placeholder="Mi Sistema">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Subtítulo / Eslogan</label>
+          <input class="form-control" id="cfg_slogan" value="${CONFIG.appSlogan}" placeholder="Gestión de Negocios">
+        </div>
+      </div>
+      <div class="form-row" style="margin-top:12px">
+        <div class="form-group">
+          <label class="form-label">Símbolo de Moneda</label>
+          <input class="form-control" id="cfg_moneda" value="${CONFIG.moneda}" placeholder="RD$" style="max-width:100px">
+        </div>
+        <div class="form-group">
+          <label class="form-label">% de ITBIS / Impuesto</label>
+          <input class="form-control" type="number" id="cfg_itbis" value="${CONFIG.itbis}" min="0" max="100" style="max-width:100px">
+        </div>
+      </div>
+      <div style="margin-top:16px">
+        <button class="btn btn-primary" onclick="saveConfig()">💾 Guardar Identidad</button>
+      </div>
+    </div>
+
+    <!-- Negocios -->
+    <div class="settings-section">
+      <div class="settings-title">🏪 Mis Negocios
+        <span class="tag">${NEGOCIOS.length} negocios</span>
+      </div>
+      <div class="alert alert-blue" style="margin-bottom:16px">
+        💡 Los cambios en negocios se aplican en tiempo real. Haz clic en <strong>Guardar Todo</strong> para conservarlos.
+      </div>
+      <div id="bizList">${bizRows}</div>
+      <div style="margin-top:12px;display:flex;gap:10px">
+        <button class="btn btn-success" onclick="addNegocio()">+ Agregar Negocio</button>
+        <button class="btn btn-primary" onclick="saveAllConfig()">💾 Guardar Todo</button>
+      </div>
+    </div>
+
+    <!-- Datos -->
+    <div class="settings-section">
+      <div class="settings-title">🗄️ Gestión de Datos</div>
+      <div style="display:flex;gap:12px;flex-wrap:wrap">
+        <button class="btn btn-outline" onclick="exportData()">📥 Exportar datos (JSON)</button>
+        <button class="btn btn-outline" onclick="importDataClick()">📤 Importar datos (JSON)</button>
+        <button class="btn btn-danger" onclick="resetData()">🔄 Restablecer datos de ejemplo</button>
+      </div>
+      <input type="file" id="importFile" accept=".json" style="display:none" onchange="importData(this)">
+      <p style="font-size:12px;color:var(--gray5);margin-top:12px">Los datos se guardan automáticamente en tu navegador (localStorage). Exporta para hacer respaldos.</p>
+    </div>
+
+  </div>`;
+}
+
+function saveConfig(){
+  CONFIG.appIcon   = document.getElementById('cfg_icon').value.trim()   || '🏢';
+  CONFIG.appName   = document.getElementById('cfg_name').value.trim()   || 'GestiónPro';
+  CONFIG.appSlogan = document.getElementById('cfg_slogan').value.trim() || 'Multi-Negocios';
+  CONFIG.moneda    = document.getElementById('cfg_moneda').value.trim() || 'RD$';
+  CONFIG.itbis     = +document.getElementById('cfg_itbis').value        || 18;
+  applyBranding();
+  saveToStorage();
+  showToast('✅ Identidad guardada correctamente');
+}
+
+function saveAllConfig(){
+  saveConfig();
+  saveToStorage();
+  renderBizPills();
+  renderPage();
+  showToast('✅ Toda la configuración guardada');
+}
+
+function addNegocio(){
+  const colors=['#E11D48','#D97706','#059669','#0284C7','#7C3AED','#DB2777'];
+  const emojis=['🛍️','🏬','🎯','🧁','💡','🌿'];
+  const i=NEGOCIOS.length;
+  NEGOCIOS.push({
+    id:'NEG-'+(i+1),
+    name:'Nuevo Negocio '+(i+1),
+    color:colors[i%colors.length],
+    emoji:emojis[i%emojis.length]
+  });
+  renderBizPills();
+  renderPage();
+}
+
+function deleteNegocio(idx){
+  if(!confirm(`¿Eliminar "${NEGOCIOS[idx].name}"? Los registros asociados no se borran.`)) return;
+  NEGOCIOS.splice(idx,1);
+  renderBizPills();
+  renderPage();
+}
+
+function exportData(){
+  const data={config:CONFIG,negocios:NEGOCIOS,db:DB};
+  const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);
+  a.download='gestionpro_backup_'+today()+'.json';
+  a.click();
+}
+function importDataClick(){ document.getElementById('importFile').click(); }
+function importData(input){
+  const file=input.files[0];
+  if(!file) return;
+  const reader=new FileReader();
+  reader.onload=e=>{
+    try{
+      const data=JSON.parse(e.target.result);
+      if(data.config)   CONFIG   = data.config;
+      if(data.negocios) NEGOCIOS = data.negocios;
+      if(data.db)       DB       = data.db;
+      saveToStorage();
+      applyBranding();
+      renderBizPills();
+      renderPage();
+      showToast('✅ Datos importados correctamente');
+    }catch(err){ alert('Error al leer el archivo. Asegúrate de que sea un JSON válido de GestiónPro.'); }
+  };
+  reader.readAsText(file);
+  input.value='';
+}
+function resetData(){
+  if(!confirm('¿Restablecer todos los datos al ejemplo original? Esta acción no se puede deshacer.')) return;
+  localStorage.clear();
+  location.reload();
+}
+
+// ─── TOAST ───────────────────────────────────────────────────────────────────
+function showToast(msg){
+  const t=document.createElement('div');
+  t.textContent=msg;
+  Object.assign(t.style,{
+    position:'fixed',bottom:'24px',right:'24px',background:'var(--navy)',color:'#fff',
+    padding:'12px 20px',borderRadius:'10px',fontSize:'14px',fontWeight:'600',
+    zIndex:'9999',boxShadow:'var(--shadow-md)',transition:'opacity .3s'
+  });
+  document.body.appendChild(t);
+  setTimeout(()=>{t.style.opacity='0';setTimeout(()=>t.remove(),300);},2500);
+}
+
+// ─── MODALS ──────────────────────────────────────────────────────────────────
+function selectNeg(id){
+  return `<select class="form-control" id="${id}"><option value="">Seleccionar…</option>${NEGOCIOS.map(b=>`<option value="${b.id}">${b.emoji} ${b.name}</option>`).join('')}</select>`;
+}
+
+function openMainModal(){
+  if(currentPage==='configuracion') return;
+  const forms={
+    inventario:{
+      title:'Nuevo Producto al Inventario',
+      html:`<div class="form-grid">
+        <div class="form-row">
+          <div class="form-group"><label class="form-label">Negocio</label>${selectNeg('m_neg')}</div>
+          <div class="form-group"><label class="form-label">Categoría</label><input class="form-control" id="m_cat" placeholder="Ej: Artesanía"></div>
+        </div>
+        <div class="form-row">
+          <div class="form-group"><label class="form-label">Nombre del Producto</label><input class="form-control" id="m_prod" placeholder="Nombre del producto"></div>
+          <div class="form-group"><label class="form-label">SKU / Código</label><input class="form-control" id="m_sku" placeholder="ART-003"></div>
+        </div>
+        <div class="form-row">
+          <div class="form-group"><label class="form-label">Stock Actual</label><input class="form-control" type="number" id="m_stock" placeholder="0"></div>
+          <div class="form-group"><label class="form-label">Stock Mínimo</label><input class="form-control" type="number" id="m_min" placeholder="10"></div>
+        </div>
+        <div class="form-row">
+          <div class="form-group"><label class="form-label">Precio de Costo (${CONFIG.moneda})</label><input class="form-control" type="number" id="m_costo" placeholder="0.00"></div>
+          <div class="form-group"><label class="form-label">Precio de Venta (${CONFIG.moneda})</label><input class="form-control" type="number" id="m_precio" placeholder="0.00"></div>
+        </div>
+      </div>`
+    },
+    ventas:{
+      title:'Registrar Venta',
+      html:`<div class="form-grid">
+        <div class="form-row">
+          <div class="form-group"><label class="form-label">Negocio</label>${selectNeg('m_neg')}</div>
+          <div class="form-group"><label class="form-label">Fecha</label><input class="form-control" type="date" id="m_fecha" value="${today()}"></div>
+        </div>
+        <div class="form-row">
+          <div class="form-group"><label class="form-label">Cliente</label><input class="form-control" id="m_cliente" placeholder="Nombre del cliente"></div>
+          <div class="form-group"><label class="form-label">Método de Pago</label>
+            <select class="form-control" id="m_metodo"><option>Efectivo</option><option>Tarjeta</option><option>Transferencia</option><option>Cheque</option></select>
+          </div>
+        </div>
+        <div class="form-group"><label class="form-label">Producto / Servicio</label><input class="form-control" id="m_prod" placeholder="Descripción del producto o servicio"></div>
+        <div class="form-row">
+          <div class="form-group"><label class="form-label">Cantidad</label><input class="form-control" type="number" id="m_qty" value="1" min="1"></div>
+          <div class="form-group"><label class="form-label">Precio Unitario (${CONFIG.moneda})</label><input class="form-control" type="number" id="m_precio" placeholder="0.00"></div>
+          <div class="form-group"><label class="form-label">Descuento (%)</label><input class="form-control" type="number" id="m_desc" value="0" min="0" max="100"></div>
+        </div>
+      </div>`
+    },
+    pedidos:{
+      title:'Nuevo Pedido',
+      html:`<div class="form-grid">
+        <div class="form-row">
+          <div class="form-group"><label class="form-label">Negocio</label>${selectNeg('m_neg')}</div>
+          <div class="form-group"><label class="form-label">Fecha del Pedido</label><input class="form-control" type="date" id="m_fecha" value="${today()}"></div>
+        </div>
+        <div class="form-row">
+          <div class="form-group"><label class="form-label">Cliente</label><input class="form-control" id="m_cliente"></div>
+          <div class="form-group"><label class="form-label">Teléfono</label><input class="form-control" id="m_tel" placeholder="809-xxx-xxxx"></div>
+        </div>
+        <div class="form-group"><label class="form-label">Producto / Descripción</label><input class="form-control" id="m_prod"></div>
+        <div class="form-row">
+          <div class="form-group"><label class="form-label">Cantidad</label><input class="form-control" type="number" id="m_qty" value="1"></div>
+          <div class="form-group"><label class="form-label">Precio Unitario (${CONFIG.moneda})</label><input class="form-control" type="number" id="m_precio" placeholder="0.00"></div>
+          <div class="form-group"><label class="form-label">Fecha de Entrega</label><input class="form-control" type="date" id="m_entrega"></div>
+        </div>
+        <div class="form-group"><label class="form-label">Notas</label><textarea class="form-control" id="m_notas" rows="2"></textarea></div>
+      </div>`
+    },
+    gastos:{
+      title:'Registrar Gasto',
+      html:`<div class="form-grid">
+        <div class="form-row">
+          <div class="form-group"><label class="form-label">Negocio</label>${selectNeg('m_neg')}</div>
+          <div class="form-group"><label class="form-label">Fecha</label><input class="form-control" type="date" id="m_fecha" value="${today()}"></div>
+        </div>
+        <div class="form-row">
+          <div class="form-group"><label class="form-label">Categoría</label>
+            <select class="form-control" id="m_cat">
+              <option>Alquiler</option><option>Empleados</option><option>Materias Primas</option>
+              <option>Servicios Públicos</option><option>Marketing</option><option>Transporte</option>
+              <option>Equipo/Herramientas</option><option>Mantenimiento</option><option>Otros</option>
+            </select>
+          </div>
+          <div class="form-group"><label class="form-label">Método de Pago</label>
+            <select class="form-control" id="m_metodo"><option>Efectivo</option><option>Tarjeta</option><option>Transferencia</option><option>Débito Auto</option></select>
+          </div>
+        </div>
+        <div class="form-group"><label class="form-label">Descripción del Gasto</label><input class="form-control" id="m_desc" placeholder="Descripción detallada"></div>
+        <div class="form-group"><label class="form-label">Proveedor / Empresa</label><input class="form-control" id="m_prov" placeholder="Nombre del proveedor"></div>
+        <div class="form-row">
+          <div class="form-group"><label class="form-label">Monto (${CONFIG.moneda})</label><input class="form-control" type="number" id="m_monto" placeholder="0.00"></div>
+          <div class="form-group"><label class="form-label">ITBIS (${CONFIG.moneda})</label><input class="form-control" type="number" id="m_itbis" value="0" placeholder="0.00"></div>
+        </div>
+      </div>`
+    },
+  };
+  const form=forms[currentPage]||forms.ventas;
+  document.getElementById('modalTitle').textContent=form.title;
+  document.getElementById('modalBody').innerHTML=form.html;
+  document.getElementById('modal').classList.add('open');
+  modalMode=currentPage;
+}
+
+function closeModal(){ document.getElementById('modal').classList.remove('open'); }
+
+function saveModal(){
+  const v=(id)=>{const el=document.getElementById(id);return el?el.value:'';};
+  const neg=v('m_neg');
+  if(!neg){showToast('⚠️ Por favor selecciona un negocio.'); return;}
+
+  if(modalMode==='ventas'||modalMode==='dashboard'){
+    DB.ventas.push({
+      id:'V-'+(DB.ventas.length+1).toString().padStart(3,'0'),
+      negocio:neg, fecha:v('m_fecha')||today(), cliente:v('m_cliente'),
+      prod:v('m_prod'), qty:+v('m_qty')||1, precio:+v('m_precio')||0,
+      desc:+v('m_desc')||0, metodo:v('m_metodo')||'Efectivo', estado:'Pagado'
+    });
+  } else if(modalMode==='inventario'){
+    const stock=+v('m_stock');
+    const min=+v('m_min');
+    const estado=stock===0?'AGOTADO':stock<=min?'BAJO':'OK';
+    DB.inventario.push({
+      id:DB.inventario.reduce((m,i)=>Math.max(m,i.id),0)+1,
+      negocio:neg, cat:v('m_cat'), prod:v('m_prod'),
+      sku:v('m_sku'), stock, min, costo:+v('m_costo')||0, precio:+v('m_precio')||0, estado
+    });
+  } else if(modalMode==='pedidos'){
+    DB.pedidos.push({
+      id:'P-'+(DB.pedidos.length+1).toString().padStart(3,'0'),
+      negocio:neg, fecha:v('m_fecha')||today(), cliente:v('m_cliente'),
+      tel:v('m_tel'), prod:v('m_prod'), qty:+v('m_qty')||1,
+      precio:+v('m_precio')||0, entrega:v('m_entrega'), estado:'Pendiente', notas:v('m_notas')
+    });
+  } else if(modalMode==='gastos'){
+    DB.gastos.push({
+      id:DB.gastos.reduce((m,g)=>Math.max(m,g.id),0)+1,
+      negocio:neg, fecha:v('m_fecha')||today(),
+      cat:v('m_cat'), desc:v('m_desc'), prov:v('m_prov'),
+      monto:+v('m_monto')||0, itbis:+v('m_itbis')||0, metodo:v('m_metodo')
+    });
+  }
+  saveToStorage();
+  closeModal();
+  renderPage();
+  showToast('✅ Registro guardado');
+}
+
+function editItem(type, id){
+  showToast('✏️ Función de edición próximamente');
+}
+
+function attachEvents(){
+  if(currentPage==='descuentos'){
+    setTimeout(()=>{
+      calcDesc();
+      ['calcPrecio','calcDescPct','calcQty','calcItbis'].forEach(id=>{
+        const el=document.getElementById(id);
+        if(el) el.addEventListener(el.tagName==='SELECT'?'change':'input',calcDesc);
+      });
+    },50);
+  }
+}
+
+// ─── INICIO ───────────────────────────────────────────────────────────────────
+loadFromStorage();
+applyBranding();
+renderBizPills();
+renderPage();
+</script>
+</body>
+</html>
